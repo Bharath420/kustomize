@@ -29,7 +29,36 @@ Files should contain k8s resources in YAML form. A file may contain multiple res
 the document marker `---`.  File paths should be specified _relative_ to the directory holding the
 kustomization file containing the `resources` field.
 
-Directory specification can be relative, absolute, or part of a URL.  URL specifications should
-follow the [hashicorp URL] format.  The directory must contain a `kustomization.yaml` file.
+Directory specification can be relative, absolute, or part of a URL. The directory must contain a `kustomization.yaml` file.
 
-[hashicorp URL]: https://github.com/hashicorp/go-getter#url-format
+## URL Format for Remote Resources
+
+Kustomize supports HTTPS and SSH git clone URLs with optional directory paths and query parameters:
+
+**Format:** `https://github.com/owner/repo//path/to/dir?ref=version&timeout=120`
+
+**Supported query parameters:**
+- `ref` - A git fetch-able ref (branch, tag, or full commit hash)
+- `timeout` - Timeout in seconds (default: 27s)
+- `submodules` - Whether to clone submodules (default: true)
+
+**Examples:**
+```yaml
+resources:
+# Remote directory with specific version
+- https://github.com/kubernetes-sigs/kustomize//examples/multibases/dev/?ref=v3.3.1
+
+# SSH clone
+- git@github.com:owner/repo//path/to/kustomization
+
+# Remote file (must use raw GitHub URL)
+- https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/examples/helloWorld/deployment.yaml
+```
+
+**Note:** Remote files must use raw GitHub URLs (raw.githubusercontent.com), not regular GitHub URLs.
+
+For more details and examples, see [remoteBuild.md](https://github.com/kubernetes-sigs/kustomize/blob/master/examples/remoteBuild.md).
+
+### Legacy URL Format
+
+The [hashicorp go-getter URL format](https://github.com/hashicorp/go-getter#url-format) is still supported for backwards compatibility but is no longer recommended.
